@@ -551,6 +551,8 @@
           <span class="h-[1px] w-14 bg-gradient-to-l from-transparent to-gold/80"></span>
         </div>
 
+        <div id="curtain-guest-banner" class="hidden mb-2.5 inline-block rounded-full border border-gold/75 bg-maroonDeep/85 px-4 py-1 text-sm font-semibold text-goldLight shadow-sm"></div>
+
         <p class="font-bn-body text-base leading-relaxed text-[#FFF7E6]">
           আমাদের আদরের নাতি
           <span class="font-en-brush block text-3xl text-goldLight mt-1">Siddhansh (Tojo)</span>
@@ -726,6 +728,11 @@
             <span id="blessing-count" class="rounded-full bg-maroon px-2.5 py-0.5 text-xs text-goldLight">0</span>
           </button>
           <p id="blessing-message" class="mt-2 min-h-[22px] font-bn-serif text-sm font-semibold text-maroon opacity-0 transition-opacity duration-300"></p>
+        </div>
+
+        <!-- Personalized Guest Welcome Banner (shown when ?guest=... is in URL) -->
+        <div id="card-guest-banner" class="hidden mt-4 rounded-xl border border-gold/75 bg-maroon/[0.07] px-4 py-2.5 text-center shadow-sm">
+          <p id="card-guest-text" class="font-bn-serif text-base font-bold text-maroon"></p>
         </div>
 
         <!-- Invitation Verse -->
@@ -1217,6 +1224,77 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- HOST GUEST-LINK CREATOR MODAL (Opens on ?create=1)        -->
+  <!-- ========================================================= -->
+  <div
+    id="guest-maker-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="অতিথি অনুযায়ী আমন্ত্রণ লিংক তৈরি"
+    class="fixed inset-0 z-[110] hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+  >
+    <div class="w-full max-w-[400px] rounded-2xl border-2 border-gold bg-silk p-5 text-left shadow-2xl">
+      <div class="flex items-center justify-between border-b border-gold/40 pb-3">
+        <div>
+          <h3 class="font-bn-serif text-lg font-bold text-maroon">অতিথির নামসহ লিংক বানান</h3>
+          <p class="text-xs text-warmBrown">অতিথির নাম লিখলেই আলাদা WhatsApp লিংক তৈরি হবে</p>
+        </div>
+        <button
+          id="guest-maker-close"
+          type="button"
+          aria-label="বন্ধ করুন"
+          class="flex h-8 w-8 items-center justify-center rounded-full border border-gold/60 bg-maroon/10 text-maroon font-bold"
+        >✕</button>
+      </div>
+
+      <label for="guest-name-input" class="mt-4 block text-xs font-bold text-espresso">অতিথির নাম (বাংলা বা ইংরেজিতে):</label>
+      <input
+        id="guest-name-input"
+        type="text"
+        maxlength="60"
+        placeholder="যেমন: Mama & Mami বা অমিত বসু ও পরিবার"
+        class="mt-1.5 w-full rounded-xl border-2 border-gold/70 bg-white px-3.5 py-2.5 text-sm text-espresso focus:border-maroon focus:outline-none"
+      />
+
+      <div class="mt-2.5 flex flex-wrap gap-1.5">
+        <button type="button" class="guest-chip rounded-full border border-gold/60 bg-[#FFF9EB] px-2.5 py-1 text-[11px] font-semibold text-maroon" data-name="Mama & Mami">Mama &amp; Mami</button>
+        <button type="button" class="guest-chip rounded-full border border-gold/60 bg-[#FFF9EB] px-2.5 py-1 text-[11px] font-semibold text-maroon" data-name="Jethu & Jethima">Jethu &amp; Jethima</button>
+        <button type="button" class="guest-chip rounded-full border border-gold/60 bg-[#FFF9EB] px-2.5 py-1 text-[11px] font-semibold text-maroon" data-name="Pishi & Pishemoshai">Pishi &amp; Pishemoshai</button>
+        <button type="button" class="guest-chip rounded-full border border-gold/60 bg-[#FFF9EB] px-2.5 py-1 text-[11px] font-semibold text-maroon" data-name="Dear Friend & Family">Dear Friend &amp; Family</button>
+      </div>
+
+      <div class="mt-4 rounded-xl border border-gold/50 bg-[#FFF9EB] p-3">
+        <p class="text-[11px] font-bold text-warmBrown">তৈরি হওয়া লিংক:</p>
+        <p id="generated-guest-url" class="mt-1 break-all text-xs font-semibold text-maroon"></p>
+      </div>
+
+      <div class="mt-4 flex flex-col gap-2">
+        <a
+          id="send-guest-wa-btn"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1B7A43] px-4 py-3 text-sm font-bold text-white shadow-md"
+        >
+          <span>WhatsApp-এ এই অতিথিকে পাঠান</span>
+        </a>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            id="copy-guest-url-btn"
+            type="button"
+            class="rounded-full bg-maroon px-3 py-2.5 text-xs font-bold text-silk"
+          >লিংক কপি করুন</button>
+          <a
+            id="preview-guest-url-btn"
+            href="#"
+            class="inline-flex items-center justify-center rounded-full border border-goldDark/80 bg-white px-3 py-2.5 text-xs font-bold text-maroon"
+          >প্রিভিউ দেখুন</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- TOAST NOTIFICATION                                        -->
   <!-- ========================================================= -->
   <div
@@ -1659,21 +1737,22 @@
         showToast('ক্যালেন্ডার ফাইল ডাউনলোড হয়েছে!');
       });
 
-      // ---------- 9. Copy Address ----------
-      var fullCopyAddress = 'Mayer Anchal, MAYER ANCHAL BUILDING, AH3 College More, Bagdogra, Rupsing, West Bengal 734014';
-      document.getElementById('copy-address-btn').addEventListener('click', function () {
+      // ---------- 9. Shared Copy Helper & Copy Address ----------
+      function copyToClipboard(text, successMsg) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(fullCopyAddress).then(function () {
-            showToast('ঠিকানা কপি করা হয়েছে!');
-          }).catch(fallbackCopy);
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg);
+          }).catch(function () {
+            fallbackCopy(text, successMsg);
+          });
         } else {
-          fallbackCopy();
+          fallbackCopy(text, successMsg);
         }
-      });
+      }
 
-      function fallbackCopy() {
+      function fallbackCopy(text, successMsg) {
         var textarea = document.createElement('textarea');
-        textarea.value = fullCopyAddress;
+        textarea.value = text;
         textarea.style.position = 'fixed';
         textarea.style.opacity = '0';
         document.body.appendChild(textarea);
@@ -1681,12 +1760,17 @@
         textarea.select();
         try {
           document.execCommand('copy');
-          showToast('ঠিকানা কপি করা হয়েছে!');
+          showToast(successMsg);
         } catch (e) {
-          showToast('ঠিকানা কপি করতে সমস্যা হয়েছে');
+          showToast('কপি করতে সমস্যা হয়েছে');
         }
         document.body.removeChild(textarea);
       }
+
+      var fullCopyAddress = 'Mayer Anchal, MAYER ANCHAL BUILDING, AH3 College More, Bagdogra, Rupsing, West Bengal 734014';
+      document.getElementById('copy-address-btn').addEventListener('click', function () {
+        copyToClipboard(fullCopyAddress, 'ঠিকানা কপি করা হয়েছে!');
+      });
 
       // ---------- 10. WhatsApp RSVP Pre-filled Link ----------
       var waMessage =
@@ -1797,6 +1881,82 @@
           el.classList.add('visible');
         });
       }
+
+      // ---------- 13. Personalized Guest Link (?guest=...) & Host Link Maker (?create=1) ----------
+      var params = new URLSearchParams(window.location.search);
+      var rawGuest = (params.get('guest') || params.get('to') || '').trim();
+      if (rawGuest.length > 60) rawGuest = rawGuest.slice(0, 60);
+
+      if (rawGuest) {
+        var curtainBanner = document.getElementById('curtain-guest-banner');
+        var cardBanner = document.getElementById('card-guest-banner');
+        var cardGuestText = document.getElementById('card-guest-text');
+
+        if (curtainBanner) {
+          curtainBanner.textContent = 'প্রিয় ' + rawGuest + ' — সাদর আমন্ত্রণ!';
+          curtainBanner.classList.remove('hidden');
+        }
+        if (cardBanner && cardGuestText) {
+          cardGuestText.textContent = '✨ প্রিয় ' + rawGuest + ', আপনাদের সপরিবারে সাদর আমন্ত্রণ ✨';
+          cardBanner.classList.remove('hidden');
+        }
+      }
+
+      var makerModal = document.getElementById('guest-maker-modal');
+      var makerInput = document.getElementById('guest-name-input');
+      var generatedUrlEl = document.getElementById('generated-guest-url');
+      var sendGuestWaBtn = document.getElementById('send-guest-wa-btn');
+      var copyGuestUrlBtn = document.getElementById('copy-guest-url-btn');
+      var previewGuestUrlBtn = document.getElementById('preview-guest-url-btn');
+      var makerCloseBtn = document.getElementById('guest-maker-close');
+
+      var baseInviteUrl = (window.location.origin && window.location.origin !== 'null' && window.location.protocol.indexOf('http') === 0)
+        ? (window.location.origin + window.location.pathname)
+        : 'https://kingaurthar.github.io/tojo-annaprashan/';
+
+      function updateGeneratedGuestLink() {
+        var name = (makerInput.value || '').trim();
+        var url = name
+          ? (baseInviteUrl + '?guest=' + encodeURIComponent(name))
+          : baseInviteUrl;
+        generatedUrlEl.textContent = url;
+        previewGuestUrlBtn.setAttribute('href', url);
+
+        var greetingLine = name ? ('প্রিয় ' + name + ',\n\n') : '';
+        var waShareMsg =
+          greetingLine +
+          '॥ শ্রীশ্রী প্রজাপতয়ে নমঃ ॥\n' +
+          'শুভ অন্নপ্রাশন — শ্রীমান Siddhansh Sarkar (Tojo)\n\n' +
+          'আগামী 10th January, 2027 (২৫শে পৌষ, ১৪৩৩), Sunday — Mayer Anchal (Bagdogra)-এ আমাদের আদরের নাতির মুখেভাত অনুষ্ঠানে আপনাদের সপরিবারে সাদর আমন্ত্রণ।\n\n' +
+          'আমন্ত্রণপত্র ও লোকেশন দেখতে লিংকে ট্যাপ করুন:\n' + url + '\n\n' +
+          'বিনীত — Sri Chandan Sarkar ও Smt. Madhumita Sarkar (Sarkar Family)';
+
+        sendGuestWaBtn.setAttribute('href', 'https://wa.me/?text=' + encodeURIComponent(waShareMsg));
+      }
+
+      if (params.get('create') === '1' || window.location.hash === '#create') {
+        makerModal.classList.remove('hidden');
+        makerModal.classList.add('flex');
+        updateGeneratedGuestLink();
+      }
+
+      makerInput.addEventListener('input', updateGeneratedGuestLink);
+
+      document.querySelectorAll('.guest-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          makerInput.value = chip.getAttribute('data-name') || '';
+          updateGeneratedGuestLink();
+        });
+      });
+
+      copyGuestUrlBtn.addEventListener('click', function () {
+        copyToClipboard(generatedUrlEl.textContent, 'অতিথির লিংক কপি হয়েছে!');
+      });
+
+      makerCloseBtn.addEventListener('click', function () {
+        makerModal.classList.add('hidden');
+        makerModal.classList.remove('flex');
+      });
     })();
   </script>
 </body>
